@@ -45,7 +45,7 @@
 <body>
 <div id="panel">
   <h1>🛏️ Bett v11 – 3D-Modell</h1>
-  <div class="sub">Matratze 1600 × 2000 × 250 · Lattenrost 50 · Bett 2000 × 2359 mm · Rand 400 · Kopfteil 850 · Matratze steht 100 über · v11: Holz nur von Hornbach · Deckel/Böden Konsta 18×200, alle Fächer 364 hoch, Seitenregale mit Abschlussteilen, überall 3 Fächer<br>
+  <div class="sub">Matratze 1600 × 2000 × 250 · Lattenrost 50 · Bett 2000 × 2359 mm · Rand 400 · Kopfteil 850 · Matratze steht 100 über · v11: gekauftes Material (Fichte 3-Schicht + Leimholz) · Deckel/Böden Leimholz 18×200, alle Fächer 364 hoch, Seitenregale mit Abschlussteilen, überall 3 Fächer<br>
     Linke Maus: drehen · Rechte Maus: verschieben · Rad: zoomen · Klick: Info</div>
 
   <h3>Ansicht</h3>
@@ -176,10 +176,10 @@ const duebel = (c, dir, info, ex) =>
 
 // ---------- Kopfteil ----------
 const EX_K = [0, 0, -400], EX_31L = [-200, 0, -550], EX_31R = [200, 0, -550], EX_32 = [0, 350, -550];
-box("Kopfteil Front", "1.1", "kopf", 0, HB, 0, W, T, HK, "2000 × 850 × 19 mm · Hornbach 3-Schichtplatte", EX_K);
-box("Kopfteil Seite links", "3.1", "kopf", 0, 0, 0, TK, HB, HK, "850 × 140 × 18 mm · Konsta Glattkantbrett 18×140×2500", EX_31L);
-box("Kopfteil Seite rechts", "3.1", "kopf", W - TK, 0, 0, TK, HB, HK, "850 × 140 × 18 mm · Konsta Glattkantbrett 18×140×2500", EX_31R);
-box("Kopfteil Ablage", "3.2", "kopf", TK, 0, HK - TK, W - 2 * TK, HB, TK, "1964 × 140 × 18 mm · Konsta Glattkantbrett 18×140×2500", EX_32);
+box("Kopfteil Front", "1.1", "kopf", 0, HB, 0, W, T, HK, "2000 × 850 × 19 mm · Fichte 3-Schichtplatte, fertig gekauft", EX_K);
+box("Kopfteil Seite links", "3.1", "kopf", 0, 0, 0, TK, HB, HK, "850 × 140 × 18 mm · Fichte Leimholz 18×200×2000, längs auf 140", EX_31L);
+box("Kopfteil Seite rechts", "3.1", "kopf", W - TK, 0, 0, TK, HB, HK, "850 × 140 × 18 mm · Fichte Leimholz 18×200×2000, längs auf 140", EX_31R);
+box("Kopfteil Ablage", "3.2", "kopf", TK, 0, HK - TK, W - 2 * TK, HB, TK, "1964 × 140 × 18 mm · Fichte Leimholz 18×200×2000, längs auf 140", EX_32);
 for (const [xx, ex] of [[TK / 2, EX_31L], [W - TK / 2, EX_31R]])
   for (const zz of [100, 330, 560, 760])
     duebel([xx, HB - 8, zz], [0, 1, 0], "Verbindung 5: Seite 3.1 an Rückseite 1.1 (Dübel + Leim)", ex);
@@ -197,14 +197,14 @@ const SIDES = [
 for (const s of SIDES) {
   const bx = s.out * 550;
   const exB = [bx, 0, 0], exD = [bx, 380, 0], ex12 = [bx - s.out * 280, 0, 0], exT = [bx, 170, 0], exL = [bx - s.out * 430, 0, 0];
-  box(`Boden ${s.n}`, "2.3", s.k, s.xo, Y0, 0, D, L, B2, "2000 × 200 × 18 mm · Konsta Glattkantbrett 18×200×2500", exB);
-  box(`Deckel ${s.n}`, "2.1", s.k, s.xo, Y0, Z21, D, L, T2, "2000 × 200 × 18 mm · Konsta Glattkantbrett 18×200×2500", exD);
-  box(`Seitenwand innen ${s.n}`, "1.2", s.k, s.x12, Y0, B2, TW, L, H, "2000 × 364 × 18 mm · Massivholzplatte Kiefer 18×400×2000, längs auf 364 · steht auf 2.3", ex12);
+  box(`Boden ${s.n}`, "2.3", s.k, s.xo, Y0, 0, D, L, B2, "2000 × 200 × 18 mm · Fichte Leimholz 18×200×2000", exB);
+  box(`Deckel ${s.n}`, "2.1", s.k, s.xo, Y0, Z21, D, L, T2, "2000 × 200 × 18 mm · Fichte Leimholz 18×200×2000", exD);
+  box(`Seitenwand innen ${s.n}`, "1.2", s.k, s.x12, Y0, B2, TW, L, H, "2000 × 364 × 18 mm · Fichte Leimholz 18×400×2000, längs auf 364 · steht auf 2.3", ex12);
   const YC = [Y0 + T / 2, Y0 + 670, Y0 + 1330, YF - T / 2];   // Abschluss, 2 Fachteiler, Abschluss -> 3 Fächer
   YC.forEach((yc, k) => box(k === 0 || k === 3 ? `Abschlussteil ${s.n} ${k ? "Fuß" : "Kopf"}` : `Fachteiler ${s.n} ${k}`, "2.2", s.k, s.xd, yc - T / 2, B2, D - TW, T, H,
-        "364 × 182 × 19 mm · aus der 3-Schichtplatte" + (k === 0 || k === 3 ? " · Abschluss, liegt an " + (k ? "1.3" : "1.1") + " an und wird dort mit 2× Spax 4×30 verschraubt" : ""), exT));
+        "364 × 182 × 19 mm · aus der 3-Schichtplatte 2000 × ca. 400" + (k === 0 || k === 3 ? " · Abschluss, liegt an " + (k ? "1.3" : "1.1") + " an und wird dort mit 2× Spax 4×30 verschraubt" : ""), exT));
   box(`Auflageleiste ${s.n}`, null, "unter", s.out < 0 ? D : W - D - 44, Y0, OK - 44, 44, L, 44,
-      `44 × 44 × 2000 mm · Konsta Kantholz 44×44×2500 · Oberkante ${OK} mm`, exL, { col: "L" });
+      `44 × 44 × 2000 mm · Fichte Kantholz 44×44×2500 · Oberkante ${OK} mm`, exL, { col: "L" });
 
   for (let i = 0; i < 7; i++)
     screw("s50", [s.x12 + T / 2, Y0 + 100 + i * 300, 0], [0, 0, 1], "Verbindung 1: Boden 2.3 von unten in 1.2 (+ Leim)", exB);
@@ -260,7 +260,7 @@ for (const s of SIDES) {
            info: "IKEA OBSERVATÖR 100 cm, Stahl verzinkt · flach unter dem Lattenrost zwischen Auflageleiste und Mittelbalken · verhindert das Verziehen zur Raute (Verbindung 10)" });
   for (const yy of [XC - XH, XC + XH]) {
     box(`Distanzklotz ${s.n}`, null, "kreuz", xl - 22, yy - 30, ZX + 1, 44, 60, 19,
-        "60 × 44 × 19 mm aus dem Plattenrest · gleicht den Höhenunterschied Leiste ↔ Mittelbalken aus", EX_X, { col: "L" });
+        "60 × 44 × 19 mm aus dem Rest der 3-Schichtplatte 2000 × ca. 400 · gleicht den Höhenunterschied Leiste ↔ Mittelbalken aus", EX_X, { col: "L" });
     screw("s50", [xl, yy, ZX - 1], [0, 0, 1], "Verbindung 10: Stützkreuz durch Distanzklotz in die Auflageleiste (Spax 4×50)", EX_X);
     screw("s30", [xb, yy, ZX], [0, 0, 1], "Verbindung 10: Stützkreuz an den Mittelbalken (Spax 4×30)", EX_X);
   }
@@ -270,15 +270,15 @@ for (const s of SIDES) {
 const B4 = 18, H13 = HR - T2 - B4, TS = 18, FI = (W - 2 * TS - 2 * T) / 3, XF = [TS + FI, TS + 2 * FI + T], ZD = B4 + H13;
 const EX_13 = [0, 0, 450], EX_41 = [0, 380, 800], EX_42 = [0, -150, 800], EX_FT = [0, 170, 800];
 box("Fußregal Innenwand", "1.3", "fuss", TS, YF, B4, W - 2 * TS, TW, H13,
-    "1964 × 364 × 18 mm · Massivholzplatte Kiefer 18×400×2000 · steht auf 4.2, die Seitenregale werden hier eingehängt", EX_13);
-box("Fußregal Deckel", "4.1", "fuss", 0, YF, ZD, W, D, T2, "2000 × 200 × 18 mm · Konsta Glattkantbrett 18×200×2500", EX_41);
+    "1964 × 364 × 18 mm · Fichte Leimholz 18×400×2000 · steht auf 4.2, die Seitenregale werden hier eingehängt", EX_13);
+box("Fußregal Deckel", "4.1", "fuss", 0, YF, ZD, W, D, T2, "2000 × 200 × 18 mm · Fichte Leimholz 18×200×2000", EX_41);
 box("Fußregal Boden", "4.2", "fuss", 0, YF, 0, W, D, B4,
-    "2000 × 200 × 18 mm · Konsta Glattkantbrett 18×200×2500 · volle Breite und Tiefe, alles steht darauf", EX_42);
+    "2000 × 200 × 18 mm · Fichte Leimholz 18×200×2000 · volle Breite und Tiefe, alles steht darauf", EX_42);
 for (let i = 0; i < 7; i++)
   screw("s50", [180 + i * 270, YF + T / 2, 0], [0, 0, 1], "Verbindung 11: Boden 4.2 von unten in 1.3 (+ Leim)", EX_42);
 for (const [xs, n, ex] of [[0, "links", [-250, 170, 800]], [W - TS, "rechts", [250, 170, 800]]]) {
   box(`Fußregal Seite ${n}`, "4.3", "fuss", xs, YF, B4, TS, D, H13,
-      "364 × 200 × 18 mm · Konsta Glattkantbrett 18×200×2500 (Rest von 2.1) · steht auf 4.2, volle Tiefe, verdeckt die Stirnkante von 1.3", ex);
+      "364 × 200 × 18 mm · Fichte Leimholz 18×200×800 · steht auf 4.2, volle Tiefe, verdeckt die Stirnkante von 1.3", ex);
   const xin = n === "links" ? TS : W - TS, dir = n === "links" ? [-1, 0, 0] : [1, 0, 0], xc = xs + TS / 2;
   for (const zz of [B4 + 60, B4 + 180, B4 + 300]) duebel([xin - 9 * dir[0], YF + T / 2, zz], dir, "Verbindung 12: Seite 4.3 an Stirnkante 1.3 (Dübel + Leim)", ex);
   for (const yy of [YF + 60, YF + 150]) {
@@ -288,7 +288,7 @@ for (const [xs, n, ex] of [[0, "links", [-250, 170, 800]], [W - TS, "rechts", [2
 }
 XF.forEach((xf, n) => {
   const xc = xf + T / 2;
-  box(`Fachteiler vorne ${n + 1}`, "2.2", "fuss", xf, YF + TW, B4, T, D - TW, H13, "364 × 182 × 19 mm · aus der 3-Schichtplatte", EX_FT);
+  box(`Fachteiler vorne ${n + 1}`, "2.2", "fuss", xf, YF + TW, B4, T, D - TW, H13, "364 × 182 × 19 mm · aus der 3-Schichtplatte 2000 × ca. 400", EX_FT);
   for (const yy of [YF + TW + 50, YF + TW + 121]) {
     screw("s50", [xc, yy, 0], [0, 0, 1], "Verbindung 11: Boden 4.2 von unten in den Fachteiler (+ Leim)", EX_42);
     duebel([xc, yy, ZD - 9], [0, 0, 1], "Verbindung 13: Deckel 4.1 auf Fachteiler (Dübel + Leim)", EX_41);
@@ -300,10 +300,10 @@ for (let i = 0; i < 8; i++)
   duebel([125 + i * 247, YF + T / 2, ZD - 9], [0, 0, 1], "Verbindung 13: Deckel 4.1 auf 1.3 (Dübel + Leim)", EX_41);
 // ---------- Unterbau ----------
 box("Mittelbalken", null, "unter", W / 2 - 20, Y0 + 1, OK - 60, 40, 1998, 60,
-    `40 × 60 × 1998 mm · Latte S10 sägerau 40×60×3000 · Oberkante ${OK} mm`, [0, 0, 0], { col: "MB" });
+    `40 × 60 × 1998 mm · Fichte Latte 40×60×2000 · Oberkante ${OK} mm`, [0, 0, 0], { col: "MB" });
 for (const yy of [Y0 + 500, Y0 + 1500]) {
-  box("Holzfuß", null, "unter", W / 2 - 20, yy - 30, 0, 40, 60, OK - 60,
-      `140 × 60 × 40 mm · aus dem Rest der Latte S10 · steht unter dem Mittelbalken, je 2 Spax 4×60 schräg`, [0, -200, 0], { col: "MB" });
+  box("Holzfuß", null, "unter", W / 2 - 22, yy - 22, 0, 44, 44, OK - 60,
+      `140 × 44 × 44 mm · aus dem Rest eines Kantholzes 44×44 · steht unter dem Mittelbalken, je 2 Spax 4×50 schräg, erst vor Ort ablängen`, [0, -200, 0], { col: "MB" });
   for (const sx of [-1, 1])
     screw("s50", [W / 2 + sx * 20, yy, OK - 90], [-sx * 0.35, 0, 1], "Holzfuß schräg in den Mittelbalken (Spax 4×50)", [0, -200, 0]);
 }
@@ -420,8 +420,8 @@ document.getElementById("explode").oninput = e => {
 const cnt = g => items.filter(i => i.group === g).length;
 document.getElementById("sum").innerHTML = [
   ["3-Schichtplatte (1.1, 2.2)", items.filter(i => ["1.1", "2.2"].includes(i.label)).length],
-  ["Massivholz Kiefer (1.2, 1.3)", items.filter(i => ["1.2", "1.3"].includes(i.label)).length],
-  ["Konsta-Bretter (2.1, 2.3, 3.x, 4.x)", items.filter(i => ["2.1", "2.3", "3.1", "3.2", "4.1", "4.2", "4.3"].includes(i.label)).length],
+  ["Leimholz 400 (1.2, 1.3)", items.filter(i => ["1.2", "1.3"].includes(i.label)).length],
+  ["Leimholz 200 / 800 (2.1, 2.3, 3.x, 4.x)", items.filter(i => ["2.1", "2.3", "3.1", "3.2", "4.1", "4.2", "4.3"].includes(i.label)).length],
   ["Spax 4×50", cnt("s50")], ["Spax 4×16 (+ Bettbeschlag)", cnt("s16")],
   ["Holzdübel 8×40", cnt("duebel")], ["Bettbeschlag-Teile (1 Satz Hettich)", items.filter(i => i.name.startsWith("Bettbeschlag")).length],
   ["Spax 4×30", cnt("s30")],
