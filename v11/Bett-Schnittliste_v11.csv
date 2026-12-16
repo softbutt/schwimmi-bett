@@ -1,0 +1,16 @@
+﻿Länge,Breite,Tiefe,Anzahl,Bezeichnung,Beschreibung,Material
+2000,850,19,1,1.1,vertikaler Rahmen Kopfteil,Hornbach 3-Schichtplatte 19x1250x2500
+2000,364,18,2,1.2,vertikaler Rahmen Seitenteil (steht auf 2.3),Massivholzplatte Kiefer 18x400x2000 (längs auf 364)
+1964,364,18,1,1.3,Innenwand Fußregal (steht auf 4.2),Massivholzplatte Kiefer 18x400x2000 (längs auf 364)
+2000,200,18,2,2.1,Seitenteil Deckel,Konsta Glattkantbrett 18x200x2500
+364,182,19,10,2.2,Fachteiler (4 seitlich + 4 Abschlussteile seitlich + 2 Fußregal),Hornbach 3-Schichtplatte 19x1250x2500
+2000,200,18,2,2.3,Seitenteil Boden,Konsta Glattkantbrett 18x200x2500
+850,140,18,2,3.1,Kopfteil Seitenabdeckung,Konsta Glattkantbrett 18x140x2500
+1964,140,18,1,3.2,Kopfteil Ablage,Konsta Glattkantbrett 18x140x2500
+2000,200,18,1,4.1,Fußregal Deckel,Konsta Glattkantbrett 18x200x2500
+2000,200,18,1,4.2,Fußregal Boden,Konsta Glattkantbrett 18x200x2500
+364,200,18,2,4.3,Fußregal Seite (auf 4.2; deckt 1.3 ab),Konsta Glattkantbrett 18x200x2500 (Rest von 2.1)
+1998,60,40,1,MB,Mittelbalken,Latte S10 Fichte sägerau 40x60x3000
+140,60,40,2,F,Holzfuß unter dem Mittelbalken,Latte S10 Fichte sägerau 40x60x3000 (Rest)
+2000,44,44,2,L,Auflageleiste,Konsta Kantholz 44x44x2500
+60,44,19,8,K,Distanzklotz Stützkreuz,Plattenrest

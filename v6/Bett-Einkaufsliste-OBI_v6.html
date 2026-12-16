@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Einkaufsliste Bett – OBI Aurolzmünster</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 2em; max-width: 1100px; }
+  h1 { margin-bottom: 0; }
+  .sub { color: #666; margin-top: .3em; }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #ff7e21; color: #fff; }
+  td.num { text-align: right; white-space: nowrap; }
+  tr.opt td { color: #555; background: #fafafa; }
+  tr.done td { text-decoration: line-through; color: #999; }
+  tfoot td { font-weight: bold; }
+  .box { background: #fff4e5; border-left: 4px solid #ff7e21; padding: .6em 1em; margin: 1em 0; }
+  button { background: #ff7e21; color: #fff; border: 0; padding: .6em 1.2em; font-size: 1em; cursor: pointer; border-radius: 4px; }
+  tr.grp td { background: #ffe3cc; font-weight: bold; font-size: 1.05em; }
+  tr.sub td { background: #fafafa; font-style: italic; }
+  @media print { button { display: none; } }
+</style>
+</head>
+<body>
+<h1>Einkaufsliste Bett – v6 (1 Platte + Glattkantbretter, Maße ab Matratze 1600 × 2000)</h1>
+<p class="sub">OBI Aurolzmünster, Altenried 8, 4971 Aurolzmünster · Mo–Fr 8:00–18:30, Sa 8:00–18:00 · Preise laut obi.at, Stand 14.12.2026, ohne Gewähr</p>
+
+<div class="box">
+  <b>Ein Warenkorb lässt sich bei OBI nicht per Link teilen.</b> Klick auf die Artikel (oder auf „Alle Pflicht-Artikel öffnen“).
+  Auf obi.at oben als Markt <b>Aurolzmünster</b> wählen: dann siehst du den Bestand im Markt und kannst den Artikel in den Warenkorb legen
+  oder mit „Click &amp; Collect“ reservieren. Die Häkchen helfen beim Abhaken im Markt.
+</div>
+<button onclick="openAll()">Alle Pflicht-Artikel öffnen</button>
+<small>(der Browser muss Pop-ups für diese Datei erlauben)</small>
+
+<table id="list">
+<thead>
+<tr><th>✓</th><th>Artikel (Link zu obi.at)</th><th>Art.-Nr.</th><th>Menge</th><th>Preis</th><th>Summe</th><th>Wofür</th></tr>
+</thead>
+<tbody>
+<tr class="grp"><td colspan="7">Holz</td></tr>
+<tr class="req g-holz"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/1459627/vollholzplatte-fichte-b-c-3-schicht-250-cm-x-205-cm-x-19-mm" target="_blank">Vollholzplatte Fichte B/C 3-Schicht 250 × 205 × 1,9 cm</a></td>
+  <td>1459627</td><td class="num">1 Platte<br>(5,125 m²)</td><td class="num">29,99 €/m²</td><td class="num" data-sum="153.70">153,70 €</td>
+  <td>1.1, 2× 1.2, 1.3 und 2× Boden 2.3 laut Schnittplan v6. Alternative mit besserer Oberfläche: <a href="https://www.obi.at/p/2946309/dreischichtplatte-fichte-205-cm-x-250-cm-x-1-9-cm" target="_blank">Dreischichtplatte Fichte, Art.-Nr. 2946309</a>, 49,99 €/m², ca. 256 €</td></tr>
+<tr class="req g-holz"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/4949251/glattkantbrett-gehobelt-26-mm-x-190-mm-x-2100-mm" target="_blank">Glattkantbrett gehobelt 26 × 190 × 2100 mm</a></td>
+  <td>4949251</td><td class="num">2 Stk</td><td class="num">20,97 €</td><td class="num" data-sum="41.94">41,94 €</td>
+  <td>Deckel 2.1: je 1 Schnitt bei 2000 mm</td></tr>
+<tr class="req g-holz"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/9266214/glattkantbrett-fichte-tanne-gehobelt-gefast-19-mm-x-174-mm-x-3000-mm" target="_blank">Glattkantbrett Fichte/Tanne gehobelt 19 × 174 × 3000 mm</a></td>
+  <td>9266214</td><td class="num">1 Stk</td><td class="num">16,47 €</td><td class="num" data-sum="16.47">16,47 €</td>
+  <td>Fachteiler 2.2: längs auf 171 mm, dann 6× quer bei 355 mm</td></tr>
+<tr class="req g-holz"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/7689102/glattkantbrett-fichte-tanne-gehobelt-gefast-19-mm-x-144-mm-x-2400-mm" target="_blank">Glattkantbrett Fichte/Tanne gehobelt 19 × 144 × 2400 mm</a></td>
+  <td>7689102</td><td class="num">2 Stk</td><td class="num">9,57 €</td><td class="num" data-sum="19.14">19,14 €</td>
+  <td>Kopfteil: Brett 1 → 3.2 (1942 mm), Brett 2 → 2× 3.1 (900 mm)</td></tr>
+<tr class="req g-holz"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/1723808/rahmenholz-aus-fichte-tanne-gehobelt-44-mm-x-44-mm-x-2-000-mm" target="_blank">Rahmenholz Fichte/Tanne gehobelt 44 × 44 × 2000 mm</a></td>
+  <td>1723808</td><td class="num">2 Stk</td><td class="num">6,98 €</td><td class="num" data-sum="13.96">13,96 €</td>
+  <td>Auflageleisten für den Lattenrost an den Platten 1.2 (Verbindung 8)</td></tr>
+<tr class="req g-holz"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/3120201/konstruktionsvollholz-nsi-aus-fichte-tanne-40-mm-x-60-mm-x-2-500-mm" target="_blank">Konstruktionsvollholz Fichte/Tanne 40 × 60 × 2500 mm</a></td>
+  <td>3120201</td><td class="num">1 Stk</td><td class="num">9,47 €</td><td class="num" data-sum="9.47">9,47 €</td>
+  <td>Mittelbalken, im Markt auf 1998 mm ablängen lassen</td></tr>
+<tr class="req g-holz"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/4329710/kwb-holzduebel-8-x-40-mm-150-teilig-buche" target="_blank">kwb Holzdübel Buche 8 × 40 mm (150 Stück)</a></td>
+  <td>4329710</td><td class="num">1 Pkg</td><td class="num">5,49 €</td><td class="num" data-sum="5.49">5,49 €</td>
+  <td>Deckel 2.1, Fachteiler und Ausrichtung, ca. 50 Stück nötig (Verbindungen 2, 4, 7)</td></tr>
+<tr class="sub"><td colspan="5">Zwischensumme Holz</td><td class="num" data-group="holz"></td><td></td></tr>
+<tr class="grp"><td colspan="7">Metall</td></tr>
+<tr class="req g-metall"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/1670801/hettich-bettbeschlag-zum-verbinden-von-seiten-und-kopfteilen" target="_blank">Hettich Bettbeschlag (Satz: 2× links, 2× rechts, mit Schrauben)</a></td>
+  <td>1670801</td><td class="num">1 Satz</td><td class="num">6,49 €</td><td class="num" data-sum="6.49">6,49 €</td>
+  <td>Seitenregale an Kopfteil 1.1 und Fußteil 1.3, verdeckt und zerlegbar (Verbindungen 6, 7)</td></tr>
+<tr class="req g-metall"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/9967100/winkelverbinder-verzinkt-90-mm-x-90-mm-x-40-mm" target="_blank">Winkelverbinder verzinkt 90 × 90 × 40 mm</a></td>
+  <td>9967100</td><td class="num">2 Stk</td><td class="num">1,59 €</td><td class="num" data-sum="3.18">3,18 €</td>
+  <td>Auflage für den Mittelbalken an Kopfteil 1.1 und Fußteil 1.3</td></tr>
+<tr class="req g-metall"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/7598683/spax-senkkopf-universalschraube-t-star-plus-antrieb-4-mm-x-50-mm-100-stueck" target="_blank">Spax Universalschraube 4 × 50 mm, T-Star (100 Stück)</a></td>
+  <td>7598683</td><td class="num">1 Pkg<br><small>Bedarf ≈ 38</small></td><td class="num">9,49 €</td><td class="num" data-sum="9.49">9,49 €</td>
+  <td>Boden 2.3 (19 mm) von unten in 1.2: 2 × 7 = 14 · Boden von unten in die Fachteiler: 6 × 2 = 12 · durch 1.2 von der Bett-Innenseite in die Fachteiler: 6 × 2 = 12 (Verbindungen 1, 3, 4)</td></tr>
+<tr class="req g-metall"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/1658129/spax-senkkopf-universalschraube-t-star-plus-antrieb-4-mm-x-60-mm-30-stueck" target="_blank">Spax Universalschraube 4 × 60 mm, T-Star (30 Stück)</a></td>
+  <td>1658129</td><td class="num">1 Pkg<br><small>Bedarf ≈ 18</small></td><td class="num">5,19 €</td><td class="num" data-sum="5.19">5,19 €</td>
+  <td>Auflageleisten 44 mm an 1.2: alle ~250 mm, 2 × 9 = 18. Genau 60 mm lang, damit die Spitze nicht durch die 19-mm-Platte kommt (Verbindung 8)</td></tr>
+<tr class="req g-metall"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/1659218/spax-senkkopf-universalschraube-t-star-plus-antrieb-4-mm-x-40-mm-40-stueck" target="_blank">Spax Universalschraube 4 × 40 mm, T-Star (40 Stück)</a></td>
+  <td>1659218</td><td class="num">1 Pkg<br><small>Bedarf ≈ 6</small></td><td class="num">4,99 €</td><td class="num" data-sum="4.99">4,99 €</td>
+  <td>Winkelverbinder in den Mittelbalken: 2 × 3 = 6</td></tr>
+<tr class="req g-metall"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/1657758/spax-senkkopf-universalschraube-t-star-plus-antrieb-4-mm-x-16-mm-100-stueck" target="_blank">Spax Universalschraube 4 × 16 mm, T-Star (100 Stück)</a></td>
+  <td>1657758</td><td class="num">1 Pkg<br><small>Bedarf ≈ 6</small></td><td class="num">5,39 €</td><td class="num" data-sum="5.39">5,39 €</td>
+  <td>Winkelverbinder an Kopfteil 1.1 und Fußteil 1.3: 2 × 3 = 6. Nur 16 mm lang, damit sie nicht durch die 19-mm-Platte gehen. Rest als Reserve</td></tr>
+<tr class="sub"><td colspan="5">Zwischensumme Metall</td><td class="num" data-group="metall"></td><td></td></tr>
+<tr class="grp"><td colspan="7">Sonstiges</td></tr>
+<tr class="req g-sonst"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/2254191/wagner-sockelverstellfuss-justierbar-l-115-185-mm-schwarz-4-stueck" target="_blank">Wagner Sockelverstellfuß 115–185 mm, 4 Stück</a></td>
+  <td>2254191</td><td class="num">1 Pkg</td><td class="num">7,49 €</td><td class="num" data-sum="7.49">7,49 €</td>
+  <td>2 Mittelfüße unter dem Mittelbalken, 2 als Reserve</td></tr>
+<tr class="req g-sonst"><td><input type="checkbox"></td>
+  <td><a href="https://www.obi.at/p/9699836/pattex-holzleim-pv-h-standard-250-g-weiss" target="_blank">Pattex Holzleim PV/H Standard 250 g</a></td>
+  <td>9699836</td><td class="num">1 Stk</td><td class="num">6,69 €</td><td class="num" data-sum="6.69">6,69 €</td>
+  <td>alle geleimten Verbindungen</td></tr>
+<tr class="sub"><td colspan="5">Zwischensumme Sonstiges</td><td class="num" data-group="sonst"></td><td></td></tr>
+</tbody>
+<tfoot>
+<tr><td colspan="5">Summe Pflicht-Artikel</td><td class="num" id="total"></td><td>+ eventuell Zuschnitt: ca. 24 Schnitte à 0,99 € ≈ 24 € (für Platten aus dem Zuschnitt-Center oft im m²-Preis enthalten)</td></tr>
+</tfoot>
+</table>
+
+<div class="box">
+<b>Vor dem Einkauf / im Markt</b>
+<ul>
+  <li><b>Bestand prüfen:</b> Die B/C-Platte ist „Super Deal“ und war online <i>nicht lieferbar</i>. Ruf deshalb im Markt an, ob 1 Stück da ist. Die Glattkantbretter ebenfalls prüfen. Sonst nimm die Dreischichtplatte 2946309.</li>
+  <li><b>Zuschnitt:</b> <a href="Bett-Schnittplan_v6.pdf">Bett-Schnittplan_v6.pdf</a> mitnehmen. Kopf- und Fußteil sind <b>1980 mm</b> breit (1600 + 2 × 190), die Seitenteile 2000 mm lang. Erster Schnitt quer bei 2100 mm, aus dem Endstreifen kommen die Böden 2.3. 1.1 und 1.3 liegen untereinander und bekommen einen gemeinsamen Querschnitt bei 1980 mm, die beiden 1.2 einen bei 2000 mm.</li>
+  <li><b>Faserrichtung:</b> Die Decklage läuft entlang der 2500-mm-Seite, die 2000 mm langen Teile liegen im Plan in dieser Richtung. Das bitte beim Zuschnitt so beibehalten.</li>
+  <li>Die Dreischichtplatte hat Massivholzkanten, Kantenband ist nicht nötig. Kanten leicht anschleifen und z. B. mit Hartwachsöl behandeln.</li>
+  <li>Den Mittelbalken (40 × 60) gleich mitschneiden lassen: 1 Schnitt auf 1998 mm.</li>
+  <li><b>Ohne Schrauben:</b> Der Deckel 2.1 und der Kopfteil-Kasten (3.1, 3.2 an 1.1) werden nur gedübelt und geleimt. Die Bettbeschläge bringen ihre eigenen Schrauben mit.</li>
+  <li>Alle Spax-Schrauben haben T-Star-Antrieb, du brauchst also nur ein T20-Bit. Vor dem Schrauben in Stirnkanten mit 2,5–3 mm vorbohren.</li>
+</ul>
+</div>
+
+<script>
+  let t = 0;
+  document.querySelectorAll("[data-sum]").forEach(e => t += parseFloat(e.dataset.sum));
+  document.querySelectorAll("td[data-group]").forEach(cell => {
+    let s = 0;
+    document.querySelectorAll("tr.g-" + cell.dataset.group + " [data-sum]").forEach(e => s += parseFloat(e.dataset.sum));
+    cell.textContent = s.toFixed(2).replace(".", ",") + " €";
+  });
+  document.getElementById("total").textContent = t.toFixed(2).replace(".", ",") + " €";
+  document.querySelectorAll("#list input[type=checkbox]").forEach(cb =>
+    cb.addEventListener("change", () => cb.closest("tr").classList.toggle("done", cb.checked)));
+  function openAll() {
+    document.querySelectorAll("tr.req td:nth-child(2) a").forEach(a => window.open(a.href, "_blank"));
+  }
+</script>
+</body>
+</html>

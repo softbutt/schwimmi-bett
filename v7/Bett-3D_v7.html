@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Bett v7 – 3D-Modell</title>
+<style>
+  html, body { margin: 0; height: 100%; font-family: Segoe UI, Arial, sans-serif; overflow: hidden; }
+  #panel { position: absolute; left: 0; top: 0; bottom: 0; width: 310px; background: #fffffff5; overflow-y: auto;
+           box-shadow: 2px 0 8px #0003; padding: 10px 12px; box-sizing: border-box; font-size: 13px; z-index: 2; }
+  #view { position: absolute; left: 310px; right: 0; top: 0; bottom: 0; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  h3 { font-size: 13px; margin: 10px 0 4px; color: #444; }
+  .sub { color: #777; font-size: 12px; margin-bottom: 6px; }
+  .grp { display: flex; align-items: flex-start; gap: 4px; margin: 1px 0; }
+  .grp > input { margin-top: 5px; }
+  .grp details { flex: 1; }
+  summary { cursor: pointer; padding: 3px 0; font-weight: 600; }
+  .item { display: block; margin-left: 4px; padding: 1px 0; font-weight: normal; cursor: pointer; }
+  .cnt { color: #888; font-weight: normal; }
+  .btns button, .views button { margin: 2px 2px 2px 0; padding: 3px 8px; border: 1px solid #bbb; background: #f5f5f5; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  .btns button.off { opacity: .35; }
+  .btns button:hover, .views button:hover { background: #ffe3cc; }
+  .sw { display: inline-block; width: 10px; height: 10px; border: 1px solid #555; margin-right: 4px; vertical-align: -1px; }
+  label.opt { display: block; margin: 3px 0; cursor: pointer; }
+  input[type=range] { width: 100%; }
+  #info { position: absolute; right: 12px; top: 12px; max-width: 330px; background: #fffffff5; padding: 10px 12px; border-radius: 6px;
+          box-shadow: 0 2px 8px #0003; font-size: 13px; display: none; z-index: 2; }
+  #info b { font-size: 14px; }
+  #info button { margin-top: 6px; }
+  #tip { position: absolute; pointer-events: none; background: #222; color: #fff; padding: 3px 7px; border-radius: 4px; font-size: 12px; display: none; z-index: 3; white-space: nowrap; }
+  .lbl { background: #fff; border: 1px solid #333; border-radius: 4px; padding: 1px 5px; font: bold 12px Segoe UI, Arial; }
+  .con { background: #e00; color: #fff; border-radius: 50%; width: 20px; height: 20px; line-height: 20px; text-align: center;
+         font: bold 12px Segoe UI, Arial; cursor: help; pointer-events: auto; box-shadow: 0 0 0 2px #fff; }
+  table.sum { border-collapse: collapse; width: 100%; font-size: 12px; }
+  table.sum td { padding: 1px 4px; border-bottom: 1px solid #eee; }
+  table.sum td:last-child { text-align: right; }
+  #err { position: absolute; left: 330px; top: 20px; color: #b00; font-weight: bold; display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="panel">
+  <h1>🛏️ Bett v7 – 3D-Modell</h1>
+  <div class="sub">Matratze 1600 × 2000 × 250 · Lattenrost 50 · Bett 1980 × 2182 mm · Rand 400 · Matratze steht 100 über<br>
+    Linke Maus: drehen · Rechte Maus: verschieben · Rad: zoomen · Klick: Info</div>
+
+  <h3>Ansicht</h3>
+  <div class="views">
+    <button data-view="persp">3D</button><button data-view="front">Fußende</button>
+    <button data-view="side">Seite</button><button data-view="top">Oben</button>
+  </div>
+  <label class="opt">Explosion <input type="range" id="explode" min="0" max="100" value="0"></label>
+  <label class="opt"><input type="checkbox" id="transp"> Holz transparent (Schrauben &amp; Dübel sichtbar)</label>
+  <label class="opt"><input type="checkbox" id="labels" checked> Teilbezeichnungen anzeigen</label>
+  <label class="opt"><input type="checkbox" id="cons" checked> Verbindungsnummern anzeigen</label>
+
+  <h3>Schnell</h3>
+  <div class="btns">
+    <button id="allOn">Alles ein</button><button id="allOff">Alles aus</button>
+    <button id="woodOnly">Nur Holz</button><button id="consOnly">Nur Verbindungsmittel</button>
+  </div>
+
+  <h3>Nach Bezeichnung</h3>
+  <div class="btns" id="labelBtns"></div>
+
+  <h3>Gruppen &amp; Teile</h3>
+  <div id="tree"></div>
+
+  <h3>Stückliste im Modell</h3>
+  <table class="sum" id="sum"></table>
+</div>
+<div id="view"></div>
+<div id="info"></div>
+<div id="tip"></div>
+<div id="err">3D-Bibliothek konnte nicht geladen werden – für das 3D-Modell ist eine Internetverbindung nötig.</div>
+
+<script>
+  setTimeout(() => { if (!window.__bedOk) document.getElementById("err").style.display = "block"; }, 6000);
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+window.__bedOk = true;
+
+// ---------- Maße v6 (mm) ----------
+const T = 19, HB = 144, T2 = 26, H = 355, D = 190, W = 1980, L = 2000;
+const Y0 = HB + T, YF = Y0 + L, Z21 = 400 - T2;
+// Höhen: Rand 400, Matratze 250 steht 100 über -> Lattenrost 50 liegt auf OK 200
+const ML = 250, LR = 50, OK = 400 + 100 - ML - LR;
+// Bett-Koordinaten (x = Breite, y = Länge ab Wand, z = Höhe) -> three.js (x, z, y)
+const v = (x, y, z) => new THREE.Vector3(x, z, y);
+
+// ---------- Szene ----------
+const view = document.getElementById("view");
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef1f5);
+const camera = new THREE.PerspectiveCamera(40, 1, 10, 40000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+view.appendChild(renderer.domElement);
+const lr = new CSS2DRenderer();
+Object.assign(lr.domElement.style, { position: "absolute", top: "0", pointerEvents: "none" });
+view.appendChild(lr.domElement);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.5));
+const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(3000, 4000, 4500); scene.add(dl);
+const dl2 = new THREE.DirectionalLight(0xffffff, 0.5); dl2.position.set(-2500, 2500, -2000); scene.add(dl2);
+const grid = new THREE.GridHelper(6000, 60, 0xbbbbbb, 0xdddddd); grid.position.set(W / 2, -1, YF / 2); scene.add(grid);
+
+const GROUPS = [
+  ["kopf", "Kopfteil"], ["links", "Seitenregal links"], ["rechts", "Seitenregal rechts"], ["fuss", "Fußteil"],
+  ["unter", "Unterbau (Leisten, Mittelbalken, Füße)"], ["metall", "Beschläge & Winkel"], ["kreuz", "Stützkreuze OBSERVATÖR"],
+  ["s50", "Schrauben Spax 4×50"], ["s60", "Schrauben Spax 4×60"], ["s40", "Schrauben Spax 4×40"], ["s16", "Schrauben Spax 4×16"],
+  ["duebel", "Holzdübel 8×40"], ["liegen", "Lattenrost & Matratze (nicht im Einkauf)"],
+];
+const GNAME = Object.fromEntries(GROUPS);
+const COL = {
+  "1.1": 0x8ecae6, "1.2": 0xa8dadc, "1.3": 0x90be6d, "2.1": 0xf9c74f, "2.2": 0xf8961e, "2.3": 0xe9c46a,
+  "3.1": 0xf4a3c4, "3.2": 0xcdb4db, L: 0xc8a97e, MB: 0xb08d5b, foot: 0x333333, met: 0x9aa3ad,
+  s50: 0xe63946, s60: 0x1d4ed8, s40: 0x2a9d8f, s16: 0x9b5de5, duebel: 0x8b5a2b, lr: 0xd4b483, m: 0xffffff,
+};
+const LABEL_INFO = {
+  "1.1": "Kopfteil Front", "1.2": "Seitenwand innen", "1.3": "Fußteil", "2.1": "Deckel Seitenregal",
+  "2.2": "Fachteiler", "2.3": "Boden Seitenregal", "3.1": "Kopfteil Seite", "3.2": "Kopfteil Ablage",
+};
+
+const items = [];
+const woodMats = [];
+function mat(color, wood) {
+  const m = new THREE.MeshStandardMaterial({ color, roughness: wood ? 0.85 : 0.35, metalness: wood ? 0 : 0.55 });
+  if (wood) woodMats.push(m);
+  return m;
+}
+function add(obj, o) {
+  scene.add(obj);
+  o.obj = obj; obj.userData.item = o;
+  o.base = obj.position.clone();
+  o.ex = new THREE.Vector3(...(o.ex || [0, 0, 0]));
+  items.push(o);
+  return o;
+}
+function box(name, label, group, x, y, z, dx, dy, dz, info, ex, opts = {}) {
+  const m = opts.mat || mat(COL[opts.col || label], opts.wood !== false);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(dx, dz, dy), m);
+  mesh.position.copy(v(x + dx / 2, y + dy / 2, z + dz / 2));
+  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry),
+    new THREE.LineBasicMaterial({ color: 0x333333, transparent: true, opacity: 0.45 })));
+  return add(mesh, { name, label, group, info, ex });
+}
+function rod(group, start, dir, len, r, color, name, info, ex, head) {
+  const d = v(...dir).normalize(), a = v(...start);
+  const g = new THREE.Group(), m = mat(color, false);
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(head ? r * 0.5 : r, r, len, 12), m);
+  c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
+  c.position.copy(a.clone().addScaledVector(d, len / 2));
+  g.add(c);
+  if (head) {
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(r * 2, r * 1.1, 3, 14), m);
+    h.quaternion.copy(c.quaternion);
+    h.position.copy(a.clone().addScaledVector(d, 1.5));
+    g.add(h);
+  }
+  return add(g, { name, label: null, group, info, ex });
+}
+const SL = { s50: 50, s60: 60, s40: 40, s16: 16 };
+const screw = (t, start, dir, info, ex) => rod(t, start, dir, SL[t], 2, COL[t], `Spax 4×${SL[t]}`, info, ex, true);
+const duebel = (c, dir, info, ex) =>
+  rod("duebel", [c[0] - dir[0] * 20, c[1] - dir[1] * 20, c[2] - dir[2] * 20], dir, 40, 4, COL.duebel, "Holzdübel 8×40", info, ex, false);
+
+// ---------- Kopfteil ----------
+const EX_K = [0, 0, -400], EX_31L = [-200, 0, -550], EX_31R = [200, 0, -550], EX_32 = [0, 350, -550];
+box("Kopfteil Front", "1.1", "kopf", 0, HB, 0, W, T, 900, "1980 × 900 × 19 mm · Platte 3-Schicht Fichte", EX_K);
+box("Kopfteil Seite links", "3.1", "kopf", 0, 0, 0, T, HB, 900, "900 × 144 × 19 mm · Glattkantbrett 19×144×2400", EX_31L);
+box("Kopfteil Seite rechts", "3.1", "kopf", W - T, 0, 0, T, HB, 900, "900 × 144 × 19 mm · Glattkantbrett 19×144×2400", EX_31R);
+box("Kopfteil Ablage", "3.2", "kopf", T, 0, 900 - T, W - 2 * T, HB, T, "1942 × 144 × 19 mm · Glattkantbrett 19×144×2400", EX_32);
+for (const [xx, ex] of [[T / 2, EX_31L], [W - T / 2, EX_31R]])
+  for (const zz of [100, 350, 600, 800])
+    duebel([xx, HB - 8, zz], [0, 1, 0], "Verbindung 5: Seite 3.1 an Rückseite 1.1 (Dübel + Leim)", ex);
+for (const [xx, dir] of [[27, [1, 0, 0]], [W - 27, [-1, 0, 0]]])
+  for (const yy of [40, 104])
+    duebel([xx, yy, 900 - T / 2], dir, "Verbindung 5: Ablage 3.2 zwischen die Seiten 3.1 (Dübel + Leim)", EX_32);
+for (let i = 0; i < 6; i++)
+  duebel([150 + i * 336, HB - 8, 900 - T / 2], [0, 1, 0], "Verbindung 5: Ablage 3.2 an Rückseite 1.1 (Dübel + Leim)", EX_32);
+
+// ---------- Seitenregale ----------
+const SIDES = [
+  { k: "links", n: "links", xo: 0, x12: D - T, xd: 0, inner: D, out: -1 },
+  { k: "rechts", n: "rechts", xo: W - D, x12: W - D, xd: W - D + T, inner: W - D, out: 1 },
+];
+for (const s of SIDES) {
+  const bx = s.out * 550;
+  const exB = [bx, 0, 0], exD = [bx, 380, 0], ex12 = [bx - s.out * 280, 0, 0], exT = [bx, 170, 0], exL = [bx - s.out * 430, 0, 0];
+  box(`Boden ${s.n}`, "2.3", s.k, s.xo, Y0, 0, D, L, T, "2000 × 190 × 19 mm · Platte (Maserung quer)", exB);
+  box(`Deckel ${s.n}`, "2.1", s.k, s.xo, Y0, Z21, D, L, T2, "2000 × 190 × 26 mm · Glattkantbrett 26×190×2100", exD);
+  box(`Seitenwand innen ${s.n}`, "1.2", s.k, s.x12, Y0, T, T, L, H, "2000 × 355 × 19 mm · Platte 3-Schicht Fichte", ex12);
+  for (let k = 1; k <= 3; k++)
+    box(`Fachteiler ${s.n} ${k}`, "2.2", s.k, s.xd, Y0 + k * 500 - T / 2, T, D - T, T, H,
+        "355 × 171 × 19 mm · Glattkantbrett 19×174×3000, längs auf 171", exT);
+  box(`Auflageleiste ${s.n}`, null, "unter", s.out < 0 ? D : W - D - 44, Y0, OK - 44, 44, L, 44,
+      `44 × 44 × 2000 mm · Rahmenholz Fichte · Oberkante ${OK} mm`, exL, { col: "L" });
+
+  for (let i = 0; i < 7; i++)
+    screw("s50", [s.x12 + T / 2, Y0 + 100 + i * 300, 0], [0, 0, 1], "Verbindung 1: Boden 2.3 von unten in 1.2 (+ Leim)", exB);
+  for (let k = 1; k <= 3; k++) {
+    const yc = Y0 + k * 500;
+    for (const xx of [s.xd + 50, s.xd + 121]) {
+      screw("s50", [xx, yc, 0], [0, 0, 1], "Verbindung 4: Boden 2.3 von unten in Fachteiler 2.2", exB);
+      duebel([xx, yc, Z21], [0, 0, 1], "Verbindung 2: Deckel 2.1 auf Fachteiler 2.2 (Dübel + Leim)", exD);
+    }
+    for (const zz of [T + 100, T + 255])
+      screw("s50", [s.inner, yc, zz], [s.out, 0, 0], "Verbindung 3: von der Bett-Innenseite durch 1.2 in Fachteiler 2.2", ex12);
+  }
+  for (let i = 0; i < 8; i++)
+    duebel([s.x12 + T / 2, Y0 + 125 + i * 250, Z21], [0, 0, 1], "Verbindung 2: Deckel 2.1 auf 1.2 (Dübel + Leim)", exD);
+  for (let i = 0; i < 9; i++)
+    screw("s60", [s.out < 0 ? D + 44 : W - D - 44, Y0 + 100 + i * 225, OK - 22], [s.out, 0, 0],
+          "Verbindung 8: Auflageleiste an 1.2 (+ Leim)", exL);
+
+  for (const end of ["kopf", "fuss"]) {
+    const k = end === "kopf";
+    box(`Bettbeschlag ${s.n} ${k ? "Kopf" : "Fuß"} – Hakenteil`, null, "metall",
+        s.out < 0 ? D : W - D - 3, k ? Y0 + 3 : YF - 43, 30, 3, 40, 90,
+        `Hettich Bettbeschlag · Hakenteil innen an 1.2 (Verbindung ${k ? 6 : 7})`, ex12, { col: "met", wood: false });
+    box(`Bettbeschlag ${s.n} ${k ? "Kopf" : "Fuß"} – Aufnahme`, null, "metall",
+        s.out < 0 ? D : W - D - 40, k ? Y0 : YF - 3, 30, 40, 3, 90,
+        `Hettich Bettbeschlag · Aufnahme an ${k ? "1.1" : "1.3"} (Verbindung ${k ? 6 : 7})`, k ? EX_K : [0, 0, 450], { col: "met", wood: false });
+  }
+}
+
+
+// ---------- Winkel-Steckverbinder (Amazon, 2 je Ecke): L-Winkel unter Deckel 2.1, gerade Platte an 1.1 / 1.3 ----------
+COL.blk = 0x222222;
+for (const s of SIDES) {
+  const exD = [s.out * 550, 380, 0];
+  const xcs = s.out < 0 ? [45, 126] : [W - 45, W - 126];   // im Fach, unter dem Deckel
+  for (const end of ["kopf", "fuss"]) {
+    const k = end === "kopf", yf = k ? Y0 : YF, sy = k ? 1 : -1, exP = k ? EX_K : [0, 0, 450];
+    xcs.forEach((xc, n) => {
+      const nm = `Winkel-Steckverbinder ${s.n} ${k ? "Kopf" : "Fuß"} ${n + 1}`, m = mat(COL.blk, false);
+      const gp = new THREE.Group();
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(60, 30, 2), m);
+      plate.position.copy(v(xc, yf + sy * 1, Z21 - 2 - 15)); gp.add(plate);
+      add(gp, { name: nm + " – gerade Platte", label: null, group: "metall", ex: exP,
+                info: `Gerade Platte an ${k ? "1.1" : "1.3"}, direkt unter dem Deckel (2× Spax 4×16) · Verbindung ${k ? 6 : 7}` });
+      const gl = new THREE.Group();
+      const lh = new THREE.Mesh(new THREE.BoxGeometry(30, 2, 30), m); lh.position.copy(v(xc, yf + sy * 17, Z21 - 1));
+      const lv = new THREE.Mesh(new THREE.BoxGeometry(30, 30, 2), m); lv.position.copy(v(xc, yf + sy * 3, Z21 - 2 - 15));
+      gl.add(lh, lv);
+      add(gl, { name: nm + " – L-Winkel", label: null, group: "metall", ex: exD,
+                info: `L-Winkel an der Unterseite von Deckel 2.1 (2× Spax 4×16), rastet in die gerade Platte ein · Verbindung ${k ? 6 : 7}` });
+      for (const dx of [-22, 22])
+        screw("s16", [xc + dx, yf + sy * 2, Z21 - 17], [0, -sy, 0], `Verbindung ${k ? 6 : 7}: gerade Platte an ${k ? "1.1" : "1.3"}`, exP);
+      for (const dy of [12, 24])
+        screw("s16", [xc, yf + sy * dy, Z21 - 2], [0, 0, 1], `Verbindung ${k ? 6 : 7}: L-Winkel in Deckel 2.1`, exD);
+    });
+  }
+}
+
+// ---------- Stützkreuze IKEA OBSERVATÖR (gegen Verziehen zur Raute) ----------
+const XH = 320, ZX = 136, EX_X = [0, -260, 0];
+for (const [XC, pos] of [[Y0 + 500, "Kopfseite"], [Y0 + 1500, "Fußseite"]])
+for (const s of SIDES) {
+  const xl = s.out < 0 ? D + 22 : W - D - 22;          // Mitte Auflageleiste
+  const xb = s.out < 0 ? W / 2 - 10 : W / 2 + 10;      // unter Mittelbalken
+  const g = new THREE.Group(), m = mat(COL.met, false);
+  for (const [a, b] of [[[xl, XC - XH], [xb, XC + XH]], [[xl, XC + XH], [xb, XC - XH]]]) {
+    const pa = v(a[0], a[1], ZX), pb = v(b[0], b[1], ZX), len = pa.distanceTo(pb);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(len, 1.5, 25), m);
+    bar.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), pb.clone().sub(pa).normalize());
+    bar.position.copy(pa.clone().add(pb).multiplyScalar(0.5)); g.add(bar);
+  }
+  const piv = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 5, 12), m); piv.position.copy(v((xl + xb) / 2, XC, ZX)); g.add(piv);
+  add(g, { name: `Stützkreuz OBSERVATÖR ${s.n} ${pos}`, label: null, group: "kreuz", ex: EX_X,
+           info: "IKEA OBSERVATÖR 100 cm, Stahl verzinkt · flach unter dem Lattenrost zwischen Auflageleiste und Mittelbalken · verhindert das Verziehen zur Raute (Verbindung 10)" });
+  for (const yy of [XC - XH, XC + XH]) {
+    box(`Distanzklotz ${s.n}`, null, "kreuz", xl - 22, yy - 30, 137, 44, 60, 19,
+        "60 × 44 × 19 mm aus Plattenrest · gleicht den Höhenunterschied Leiste ↔ Mittelbalken aus", EX_X, { col: "L" });
+    screw("s40", [xl, yy, ZX - 1], [0, 0, 1], "Verbindung 10: Stützkreuz durch Distanzklotz in die Auflageleiste", EX_X);
+    screw("s16", [xb, yy, ZX], [0, 0, 1], "Verbindung 10: Stützkreuz an den Mittelbalken", EX_X);
+  }
+}
+
+// ---------- Fußteil ----------
+box("Fußteil", "1.3", "fuss", 0, YF, 0, W, T, 400, "1980 × 400 × 19 mm · Platte 3-Schicht Fichte", [0, 0, 450]);
+
+// ---------- Unterbau ----------
+box("Mittelbalken", null, "unter", W / 2 - 20, Y0 + 1, OK - 60, 40, 1998, 60,
+    `40 × 60 × 1998 mm · Konstruktionsvollholz · Oberkante ${OK} mm`, [0, 0, 0], { col: "MB" });
+for (const yy of [Y0 + 500, Y0 + 1500]) {
+  const f = rod("unter", [W / 2, yy, 0], [0, 0, 1], OK - 60, 12, COL.foot, "Verstellfuß",
+                `Wagner Sockelverstellfuß 115–185 mm, eingestellt auf ${OK - 60} mm`, [0, -200, 0], false);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(30, 30, 10, 24), mat(COL.foot, false));
+  base.position.copy(v(W / 2, yy, 5)); f.obj.add(base);
+}
+for (const end of ["kopf", "fuss"]) {
+  const k = end === "kopf", ex = k ? [0, 0, -180] : [0, 0, 180], m = mat(COL.met, false), g = new THREE.Group();
+  const a = new THREE.Mesh(new THREE.BoxGeometry(40, 90, 2), m); a.position.copy(v(W / 2, k ? Y0 + 1 : YF - 1, OK - 60 - 45));
+  const b = new THREE.Mesh(new THREE.BoxGeometry(40, 2, 90), m); b.position.copy(v(W / 2, k ? Y0 + 45 : YF - 45, OK - 61));
+  g.add(a, b);
+  add(g, { name: `Winkelverbinder ${k ? "Kopfteil" : "Fußteil"}`, label: null, group: "metall",
+           info: `Winkelverbinder 90×90×40 an ${k ? "1.1" : "1.3"} · trägt den Mittelbalken (Verbindung 9)`, ex });
+  for (const zz of [OK - 130, OK - 105, OK - 80])
+    screw("s16", [W / 2, k ? Y0 + 2 : YF - 2, zz], [0, k ? -1 : 1, 0], `Verbindung 9: Winkel an ${k ? "1.1" : "1.3"}`, ex);
+  for (const dd of [25, 50, 75])
+    screw("s40", [W / 2, k ? Y0 + dd : YF - dd, OK - 62], [0, 0, 1], "Verbindung 9: Winkel in den Mittelbalken", ex);
+}
+
+// ---------- Lattenrost & Matratze ----------
+const lrMat = new THREE.MeshStandardMaterial({ color: COL.lr, transparent: true, opacity: 0.55 });
+const mMat = new THREE.MeshStandardMaterial({ color: COL.m, transparent: true, opacity: 0.45 });
+const lrIt = box("Lattenrost 1600 × 2000 × 50", null, "liegen", D, Y0, OK, 1600, L, LR, `Liegt auf Auflageleisten und Mittelbalken (OK ${OK} mm)`, [0, 650, 0], { mat: lrMat });
+const mIt = box("Matratze 1600 × 2000 × 250", null, "liegen", D, Y0, OK + LR, 1600, L, ML, `Oberkante ${OK + LR + ML} mm = 100 mm über dem Bettrand (400)`, [0, 1050, 0], { mat: mMat });
+
+
+// ---------- Beschriftungen & Verbindungsnummern ----------
+const labelObjs = [];
+for (const it of items) if (it.label) {
+  const d = document.createElement("div"); d.className = "lbl"; d.textContent = it.label;
+  const o = new CSS2DObject(d); it.obj.add(o); labelObjs.push(o);
+}
+const byName = n => items.find(i => i.name === n);
+const CONS = [
+  [1, "Boden links", [D - T / 2, Y0 + 400, 0], "Boden 2.3 von unten in 1.2 – Spax 4×50 + Leim"],
+  [2, "Deckel links", [D - T / 2, Y0 + 375, Z21 + T2], "Deckel 2.1 auf 1.2 und 2.2 – Holzdübel 8×40 + Leim (schraubenfrei)"],
+  [3, "Seitenwand innen links", [D, Y0 + 500, T + 255], "Von der Bett-Innenseite durch 1.2 in die Fachteiler – Spax 4×50"],
+  [4, "Boden links", [D / 2 - 10, Y0 + 1000, 0], "Boden 2.3 von unten in die Fachteiler – Spax 4×50"],
+  [5, "Kopfteil Seite links", [T / 2, HB, 800], "3.1 und 3.2 an 1.1 – Holzdübel 8×40 + Leim"],
+  [6, "Seitenwand innen links", [D, Y0 + 20, 120], "Je Ecke: Hettich-Bettbeschlag unten innen an 1.2 + 2 Winkel-Steckverbinder unter Deckel 2.1 an 1.1 – zerlegbar"],
+  [7, "Seitenwand innen links", [D, YF - 20, 120], "Je Ecke: Hettich-Bettbeschlag unten innen an 1.2 + 2 Winkel-Steckverbinder unter Deckel 2.1 an 1.3 – zerlegbar"],
+  [8, "Auflageleiste links", [D + 44, Y0 + 1000, OK], "Auflageleiste an 1.2 – Spax 4×60 + Leim"],
+  [9, "Mittelbalken", [W / 2, Y0 + 60, OK - 60], "Mittelbalken auf Winkelverbindern – Spax 4×16 (Platte) / 4×40 (Balken)"],
+  [10, "Stützkreuz OBSERVATÖR links Kopfseite", [(D + 22 + W / 2 - 10) / 2, Y0 + 500, 136], "4× IKEA OBSERVATÖR (je Betthälfte 2) zwischen Auflageleiste und Mittelbalken – gegen Verziehen zur Raute"],
+];
+const conObjs = [];
+for (const [n, host, p, txt] of CONS) {
+  const it = byName(host), d = document.createElement("div");
+  d.className = "con"; d.textContent = n; d.title = `Verbindung ${n}: ${txt}`;
+  d.addEventListener("click", e => { e.stopPropagation(); showInfo({ name: `Verbindung ${n}`, info: txt, group: null }); });
+  const o = new CSS2DObject(d); o.position.copy(v(...p).sub(it.base)); it.obj.add(o); conObjs.push(o);
+}
+
+// ---------- Sichtbarkeit / UI ----------
+const isShown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+const groupState = {};
+const tree = document.getElementById("tree");
+for (const [k, name] of GROUPS) {
+  const its = items.filter(i => i.group === k);
+  if (!its.length) continue;
+  const row = document.createElement("div"); row.className = "grp";
+  const cb = document.createElement("input"); cb.type = "checkbox";
+  const det = document.createElement("details"), sum = document.createElement("summary");
+  sum.innerHTML = `${name} <span class="cnt">(${its.length})</span>`; det.append(sum);
+  its.forEach((it, idx) => {
+    const l = document.createElement("label"); l.className = "item";
+    const c = document.createElement("input"); c.type = "checkbox"; c.checked = it.obj.visible;
+    c.onchange = () => setVis(it, c.checked);
+    it.cb = c;
+    const nm = it.label ? `${it.label} – ${it.name}` : (it.group.startsWith("s") || it.group === "duebel") ? `${it.name} #${idx + 1}` : it.name;
+    l.append(c, " " + nm); det.append(l);
+  });
+  cb.onchange = () => { its.forEach(i => setVis(i, cb.checked, true)); sync(); };
+  row.append(cb, det); tree.append(row);
+  groupState[k] = { cb, its };
+}
+const labelBtns = {};
+for (const lab of Object.keys(LABEL_INFO)) {
+  const b = document.createElement("button");
+  b.innerHTML = `<span class="sw" style="background:#${COL[lab].toString(16).padStart(6, "0")}"></span>${lab}`;
+  b.title = LABEL_INFO[lab];
+  b.onclick = () => {
+    const its = items.filter(i => i.label === lab), any = its.some(i => i.obj.visible);
+    its.forEach(i => setVis(i, !any, true)); sync();
+  };
+  document.getElementById("labelBtns").append(b); labelBtns[lab] = b;
+}
+function setVis(it, vis, skip) { it.obj.visible = vis; if (it.cb) it.cb.checked = vis; if (!skip) sync(); }
+function sync() {
+  for (const k in groupState) {
+    const { cb, its } = groupState[k], n = its.filter(i => i.obj.visible).length;
+    cb.checked = n === its.length; cb.indeterminate = n > 0 && n < its.length;
+  }
+  for (const lab in labelBtns) labelBtns[lab].classList.toggle("off", !items.some(i => i.label === lab && i.obj.visible));
+}
+const WOOD_G = ["kopf", "links", "rechts", "fuss", "unter"];
+const CON_G = ["metall", "kreuz", "s50", "s60", "s40", "s16", "duebel"];
+const setGroups = gs => { items.forEach(i => setVis(i, gs.includes(i.group), true)); sync(); };
+document.getElementById("allOn").onclick = () => setGroups(GROUPS.map(g => g[0]));
+document.getElementById("allOff").onclick = () => setGroups([]);
+document.getElementById("woodOnly").onclick = () => setGroups(WOOD_G);
+document.getElementById("consOnly").onclick = () => setGroups(CON_G);
+sync();
+
+document.getElementById("transp").onchange = e => {
+  const on = e.target.checked;
+  woodMats.forEach(m => { m.transparent = on; m.opacity = on ? 0.15 : 1; m.depthWrite = !on; m.needsUpdate = true; });
+};
+document.getElementById("explode").oninput = e => {
+  const t = e.target.value / 100;
+  items.forEach(i => i.obj.position.copy(i.base).addScaledVector(i.ex, t));
+};
+
+// Stückliste
+const cnt = g => items.filter(i => i.group === g).length;
+document.getElementById("sum").innerHTML = [
+  ["Plattenteile (1.1, 1.2, 1.3, 2.3)", items.filter(i => ["1.1", "1.2", "1.3", "2.3"].includes(i.label)).length],
+  ["Brettteile (2.1, 2.2, 3.1, 3.2)", items.filter(i => ["2.1", "2.2", "3.1", "3.2"].includes(i.label)).length],
+  ["Spax 4×50", cnt("s50")], ["Spax 4×60", cnt("s60")], ["Spax 4×40", cnt("s40")], ["Spax 4×16", cnt("s16")],
+  ["Holzdübel 8×40", cnt("duebel")], ["Bettbeschlag-Teile (1 Satz Hettich)", items.filter(i => i.name.startsWith("Bettbeschlag")).length],
+  ["Winkel-Steckverbinder (Sets)", items.filter(i => i.name.endsWith("L-Winkel")).length],
+  ["Stützkreuze OBSERVATÖR", items.filter(i => i.name.startsWith("Stützkreuz")).length],
+  ["Winkelverbinder (Mittelbalken)", items.filter(i => i.name.startsWith("Winkelverbinder")).length], ["Verstellfüße", items.filter(i => i.name === "Verstellfuß").length],
+].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("");
+
+// ---------- Ansichten ----------
+const target = v(W / 2, YF / 2, 250);
+const VIEWS = {
+  persp: v(W + 1700, YF + 2000, 1900), front: v(W / 2, YF + 4200, 500),
+  side: v(W + 3800, YF / 2, 500), top: v(W / 2, YF / 2 + 2, 5200),
+};
+function setView(k) { camera.position.copy(VIEWS[k]); controls.target.copy(target); controls.update(); }
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+setView("persp");
+
+// ---------- Hover / Klick ----------
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = document.getElementById("tip"), infoBox = document.getElementById("info");
+let selected = null, downPos = null;
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(items.map(i => i.obj), true).filter(h => h.object.isMesh && isShown(h.object));
+  if (!hits.length) return null;
+  let o = hits[0].object; while (o && !o.userData.item) o = o.parent;
+  return o ? o.userData.item : null;
+}
+function highlight(it, on) {
+  if (!it) return;
+  it.obj.traverse(o => { if (o.isMesh && o.material.emissive) o.material.emissive.setHex(on ? 0x553300 : 0x000000); });
+}
+function showInfo(it) {
+  highlight(selected, false);
+  selected = it && it.obj ? it : null;
+  highlight(selected, true);
+  infoBox.style.display = "block";
+  infoBox.innerHTML = `<b>${it.label ? it.label + " – " : ""}${it.name}</b><br>${it.info || ""}` +
+    (it.group ? `<br><span style="color:#777">Gruppe: ${GNAME[it.group]}</span>` : "") +
+    `<br>${selected ? '<button id="hideSel">Ausblenden</button> ' : ""}<button id="closeInfo">Schließen</button>`;
+  document.getElementById("closeInfo").onclick = () => { highlight(selected, false); selected = null; infoBox.style.display = "none"; };
+  const hs = document.getElementById("hideSel");
+  if (hs) hs.onclick = () => { setVis(selected, false); highlight(selected, false); selected = null; infoBox.style.display = "none"; };
+}
+renderer.domElement.addEventListener("pointermove", ev => {
+  const it = pick(ev);
+  if (it) {
+    const r = view.getBoundingClientRect();
+    tip.style.display = "block"; tip.style.left = ev.clientX + 14 + "px"; tip.style.top = ev.clientY + 10 + "px";
+    tip.textContent = (it.label ? it.label + " – " : "") + it.name;
+  } else tip.style.display = "none";
+});
+renderer.domElement.addEventListener("pointerleave", () => tip.style.display = "none");
+renderer.domElement.addEventListener("pointerdown", ev => downPos = [ev.clientX, ev.clientY]);
+renderer.domElement.addEventListener("pointerup", ev => {
+  if (!downPos || Math.hypot(ev.clientX - downPos[0], ev.clientY - downPos[1]) > 4) return;
+  const it = pick(ev);
+  if (it) showInfo(it);
+});
+
+// ---------- Render-Loop ----------
+const showLabels = document.getElementById("labels"), showCons = document.getElementById("cons");
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h); lr.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", resize); resize();
+(function loop() {
+  requestAnimationFrame(loop);
+  controls.update();
+  labelObjs.forEach(o => o.visible = showLabels.checked && isShown(o.parent));
+  conObjs.forEach(o => o.visible = showCons.checked && isShown(o.parent));
+  renderer.render(scene, camera); lr.render(scene, camera);
+})();
+</script>
+</body>
+</html>
